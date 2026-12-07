@@ -28,6 +28,7 @@ public sealed partial class WorldpayApiClient
 		var handler = logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler;
 		var address = settings.Environment == WorldpayEnvironment.Live ? "https://access.worldpay.com" : "https://try.access.worldpay.com";
 		var httpClient = new HttpClient(handler) { BaseAddress = new Uri(address) };
+		httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.Worldpay", typeof(WorldpayApiClient).Assembly.GetName().Version?.ToString(3)));
 		var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{settings.Username}:{settings.Password}"));
 		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
 		if (settings.Timeout != null)
