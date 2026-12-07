@@ -50,7 +50,7 @@ public class WorldpayWebhookVerifier
 	}
 
 	/// <summary>Reads a verified event as JSON.</summary>
-	public static JObject Parse(string body) => JObject.Parse(body);
+	public static Dictionary<string, dynamic> Parse(string body) => JObject.Parse(body).ToObject<Dictionary<string, dynamic>>()!;
 
 	private static bool Same(string expected, string actual)
 	{
