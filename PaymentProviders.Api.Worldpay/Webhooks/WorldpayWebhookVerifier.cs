@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using PaymentProviders.Api.Worldpay.Models;
+using PaymentProviders.Api.Worldpay.Transport;
 
 namespace PaymentProviders.Api.Worldpay.Webhooks;
 
@@ -49,8 +51,10 @@ public class WorldpayWebhookVerifier
 		return matched;
 	}
 
-	/// <summary>Reads a verified event as JSON.</summary>
-	public static Dictionary<string, dynamic> Parse(string body) => JObject.Parse(body).ToObject<Dictionary<string, dynamic>>()!;
+	/// <summary>Reads the event of a webhook.</summary>
+	public static WebhookEvent Parse(string body) =>
+		JsonConvert.DeserializeObject<WebhookEvent>(body, WorldpayTransport.JsonSettings)
+		?? throw new ArgumentException("The body holds no webhook.", nameof(body));
 
 	private static bool Same(string expected, string actual)
 	{

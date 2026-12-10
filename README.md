@@ -2,6 +2,7 @@
 
 [![pipeline status](https://img.shields.io/gitlab/pipeline-status/payments%2Fapi%2Fworldpay?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/worldpay/-/pipelines)
 [![coverage](https://img.shields.io/gitlab/pipeline-coverage/payments%2Fapi%2Fworldpay?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/worldpay/-/pipelines)
+[![endpoints](https://img.shields.io/endpoint?url=https%3A%2F%2Fgit.lytvyn.org%2Fapi%2Fv4%2Fprojects%2Fpayments%252Fapi%252Fworldpay%2Fjobs%2Fartifacts%2Fmain%2Fraw%2FTestResults%2Fendpoints.json%3Fjob%3Dintegration-tests)](https://git.lytvyn.org/payments/api/worldpay/-/jobs/artifacts/main/raw/TestResults/endpoints.txt?job=integration-tests)
 [![NuGet version](https://img.shields.io/nuget/v/PaymentProviders.Api.Worldpay)](https://www.nuget.org/packages/PaymentProviders.Api.Worldpay)
 [![NuGet downloads](https://img.shields.io/nuget/dt/PaymentProviders.Api.Worldpay)](https://www.nuget.org/packages/PaymentProviders.Api.Worldpay)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://git.lytvyn.org/payments/api/worldpay/-/blob/main/LICENSE)
@@ -170,14 +171,20 @@ app.MapPost("/worldpay/events", async (HttpRequest request) =>
     if (!verifier.Verify(request.Headers["Event-Signature"], body))
         return Results.BadRequest();
 
-    var webhook = WorldpayWebhookVerifier.Parse(body);
-    // handle the event
+    var webhookEvent = WorldpayWebhookVerifier.Parse(body);
+
+    if (webhookEvent.Type == WorldpayWebhookEventTypes.Settled)
+    {
+        // handle webhookEvent.TransactionReference
+    }
 
     return Results.Ok();
 });
 ```
 
 The header holds `keyId/SHA256/signature` and may hold several such entries; a match on any of them is accepted.
+`WorldpayWebhookEventTypes` lists the event types, and `WebhookEvent.Details` holds every member of the
+`eventDetails` of the event.
 
 ## Logging
 
@@ -211,6 +218,22 @@ The unit tests need no Worldpay account:
 dotnet test PaymentProviders.Api.Worldpay.UnitTests
 ```
 
+The integration tests call the Worldpay test environment with test credentials. Provide them through the
+`WORLDPAY_USERNAME`, `WORLDPAY_PASSWORD` and `WORLDPAY_ENTITY` environment variables (or a JSON file with `username`,
+`password` and `entity` members, named by `WORLDPAY_KEY_FILE`) and run:
+
+```
+dotnet test PaymentProviders.Api.Worldpay.IntegrationTests
+```
+
+Without credentials these tests are skipped. The webhook tests additionally need `WEBHOOK_INBOX_URL`,
+`WEBHOOK_INBOX_TOKEN` and `WORLDPAY_WEBHOOK_CHANNEL`: Worldpay gets the webhook address from its Implementation
+Manager, so the address of the account has to point at that channel of a public inbox. The tests then wait for the real
+deliveries and, when `WORLDPAY_WEBHOOK_SECRET` is set, check their signatures.
+
+Every endpoint of the client is called, or listed with the reason in `SandboxLimits.cs`; the run writes
+`endpoints.txt` with one line per endpoint, and the endpoints badge above is built from it. Webhook event types that a
+test cannot trigger are listed with their reason in `WebhookLimits.cs`.
 ## License
 
 [MIT](LICENSE)
