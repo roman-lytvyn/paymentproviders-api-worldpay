@@ -23,7 +23,9 @@ dotnet add package PaymentProviders.Api.Worldpay
 
 ## Quick start
 
-Worldpay issues the API username and password. Authorize a card payment in the test environment:
+1. Worldpay issues the API username and password for each service when it sets up your account; they come from your
+   Worldpay contact or the setup email. See the [Worldpay Access docs](https://docs.worldpay.com/access/).
+2. Authorize a card payment in the test environment:
 
 ```csharp
 using PaymentProviders.Api.Worldpay;
