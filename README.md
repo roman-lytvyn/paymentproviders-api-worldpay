@@ -236,6 +236,12 @@ deliveries and, when `WORLDPAY_WEBHOOK_SECRET` is set, check their signatures.
 Every endpoint of the client is called, or listed with the reason in `SandboxLimits.cs`; the run writes
 `endpoints.txt` with one line per endpoint, and the endpoints badge above is built from it. Webhook event types that a
 test cannot trigger are listed with their reason in `WebhookLimits.cs`.
+## Test coverage
+
+The client is covered by unit tests only. Its endpoints were not exercised against a live sandbox, and receiving real
+webhooks was not verified, because creating a Worldpay account failed with an internal server error. Request and response models follow the provider's published API
+specification, so expect to find differences when you run it against a real account, and please report them.
+
 ## License
 
 [MIT](LICENSE)
