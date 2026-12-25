@@ -51,7 +51,7 @@ public class WebhookTests
 		Assert.That(webhookEvent.EventTimestamp, Is.EqualTo("2026-01-02T03:04:05.678Z"));
 		Assert.That(webhookEvent.Type, Is.EqualTo(WorldpayWebhookEventTypes.Authorized));
 		Assert.That(webhookEvent.TransactionReference, Is.EqualTo("order-1"));
-		Assert.That((string)webhookEvent.Details!["links"][0].rel, Is.EqualTo("payment:cancel"));
+		Assert.That(webhookEvent.Details!["links"], Does.Contain("payment:cancel"));
 	}
 
 	[Test]

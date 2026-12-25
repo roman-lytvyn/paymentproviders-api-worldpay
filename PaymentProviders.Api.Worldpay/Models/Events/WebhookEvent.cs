@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using PaymentProviders.Api.Worldpay.Transport;
 
 namespace PaymentProviders.Api.Worldpay.Models;
 
@@ -23,5 +24,6 @@ public class WebhookEvent
 
     /// <summary>Every member of the <c>eventDetails</c>, as Worldpay sent them.</summary>
     [JsonProperty("eventDetails")]
-    public Dictionary<string, dynamic>? Details { get; set; }
+    [JsonConverter(typeof(FreeFormMapConverter))]
+    public Dictionary<string, string>? Details { get; set; }
 }

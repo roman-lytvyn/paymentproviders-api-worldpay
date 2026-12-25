@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using PaymentProviders.Api.Worldpay.Models;
+using PaymentProviders.Api.Worldpay.Transport;
 
 namespace PaymentProviders.Api.Worldpay.Webhooks;
 
@@ -26,7 +27,7 @@ internal sealed class WorldpayWebhookEventConverter : JsonConverter
 			EventTimestamp = Text(json["eventTimestamp"]),
 			Type = Text(details?["type"]),
 			TransactionReference = Text(details?["transactionReference"]),
-			Details = details?.ToObject<Dictionary<string, dynamic>>(serializer)
+			Details = FreeFormMapConverter.From(details)
 		};
 	}
 
