@@ -82,6 +82,8 @@ unit-tests:
 
 integration-tests:
   stage: build
+  allow_failure:
+    exit_codes: 77
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   # The tests share one account, so pipelines take turns.
@@ -93,6 +95,14 @@ integration-tests:
     - |
       # Without credentials every test would be skipped and the job would still pass.
       if [ -z "$WORLDPAY_USERNAME" ] || [ -z "$WORLDPAY_PASSWORD" ] || [ -z "$WORLDPAY_ENTITY" ]; then
+        none=1
+        for name in WORLDPAY_USERNAME WORLDPAY_PASSWORD WORLDPAY_ENTITY; do
+          if [ -n "$(printenv $name)" ]; then none=0; fi
+        done
+        if [ "$none" = 1 ]; then
+          echo "Integration tests skipped: no sandbox credentials are configured for this project"
+          exit 77
+        fi
         echo "Set the WORLDPAY_USERNAME, WORLDPAY_PASSWORD and WORLDPAY_ENTITY CI/CD variables to the test credentials of Access Worldpay"
         exit 1
       fi
